@@ -8,7 +8,9 @@ import ExpenseTable from '../components/ExpenseTable';
 import CategoryBreakdown from '../components/CategoryBreakdown';
 import ExpenseModal from '../components/ExpenseModal';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
-import TabPlaceholder from '../components/TabPlaceholder';
+import BudgetsTab from '../components/BudgetsTab';
+import RecurringTab from '../components/RecurringTab';
+import TagsTab from '../components/TagsTab';
 
 const INITIAL_FILTERS = {
   search: '',
@@ -242,24 +244,23 @@ export default function DashboardPage() {
           </>
         )}
 
-        {activeTab === 'budgets' && (
-          <TabPlaceholder
-            title="Budgets"
-            description="Create date-range spending budgets and track how your expenses compare against each limit."
-          />
-        )}
+        {activeTab === 'budgets' && <BudgetsTab />}
 
-        {activeTab === 'recurring' && (
-          <TabPlaceholder
-            title="Recurring Expenses"
-            description="Keep track of subscriptions, rent, and other recurring bills with their schedule and next due date."
-          />
-        )}
+        {activeTab === 'recurring' && <RecurringTab />}
 
         {activeTab === 'tags' && (
-          <TabPlaceholder
-            title="Tags"
-            description="Create and manage custom tags like #Essential, #Work, or #Travel to organize your transactions."
+          <TagsTab
+            tags={tags}
+            onTagsChanged={async () => {
+              const updated = await tagsApi.list();
+              setTags(updated);
+              if (
+                filters.tag_id &&
+                !updated.some((t) => String(t.tag_id) === String(filters.tag_id))
+              ) {
+                setFilters((prev) => ({ ...prev, tag_id: '' }));
+              }
+            }}
           />
         )}
       </main>

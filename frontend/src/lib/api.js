@@ -99,5 +99,21 @@ export const expensesApi = {
 export const tagsApi = {
   list: () => apiRequest('/tags'),
   create: (name) => apiRequest('/tags', { method: 'POST', body: { name } }),
+  update: (id, name) => apiRequest(`/tags/${id}`, { method: 'PUT', body: { name } }),
+  remove: (id) => apiRequest(`/tags/${id}`, { method: 'DELETE' }),
+};
+
+export const budgetsApi = {
+  list: () => apiRequest('/budgets'),
+  create: (payload) => apiRequest('/budgets', { method: 'POST', body: payload }),
+  update: (id, payload) => apiRequest(`/budgets/${id}`, { method: 'PUT', body: payload }),
+  remove: (id) => apiRequest(`/budgets/${id}`, { method: 'DELETE' }),
+};
+
+export const recurringApi = {
+  list: () => apiRequest('/recurring-expenses'),
+  create: (payload) => apiRequest('/recurring-expenses', { method: 'POST', body: payload }),
+  update: (id, payload) => apiRequest(`/recurring-expenses/${id}`, { method: 'PUT', body: payload }),
+  remove: (id) => apiRequest(`/recurring-expenses/${id}`, { method: 'DELETE' }),
 };
 
