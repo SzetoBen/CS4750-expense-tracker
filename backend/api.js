@@ -99,10 +99,24 @@ for (const [route,table,key] of [['categories','Category','category_id'],['merch
 }
 router.use(auth);
 
+router.post('/merchants', async (req, res) => {
+    const name = text(req.body?.name, 100);
+    const merchant = await transaction(async conn => {
+        const [existing] = await rows('SELECT merchant_id, name FROM Merchant WHERE LOWER(name) = LOWER(?) LIMIT 1', [name], conn);
+        if (existing) return { ...existing, created: false };
+        const r = await rows('INSERT INTO Merchant (name) VALUES (?)', [name], conn);
+        return { merchant_id: r.insertId, name, created: true };
+    });
+    res.status(merchant.created ? 201 : 200).json({ merchant_id: merchant.merchant_id, name: merchant.name });
+});
+
 function filters(q, userId) {
     const where=['e.user_id=?'], args=[userId];
     for (const k of ['category_id','method_id','merchant_id']) {
         if(q[k]!==undefined){where.push('e.'+k+'=?');args.push(id(q[k]));}
+    }
+    for (const [param, col] of [['category','c.name'],['method','p.name'],['merchant','m.name']]) {
+        if(q[param]!==undefined){where.push('LOCATE(LOWER(?), LOWER('+col+'))=1');args.push(text(q[param],100));}
     }
     if(q.start_date!==undefined){where.push('e.date>=?');args.push(date(q.start_date));}
     if(q.end_date!==undefined){where.push('e.date<=?');args.push(date(q.end_date));}
@@ -149,8 +163,8 @@ router.get('/summary',async(req,res)=>{
     const f=filters(req.query,req.userId);
     const [total]=await rows('SELECT COALESCE(SUM(amount),0) AS total_spending,COUNT(*) AS transaction_count FROM Expense WHERE user_id=?',[req.userId]);
     const [month]=await rows("SELECT COALESCE(SUM(amount),0) AS monthly_spending FROM Expense WHERE user_id=? AND date>=DATE_FORMAT(CURRENT_DATE(),'%Y-%m-01') AND date<DATE_ADD(LAST_DAY(CURRENT_DATE()),INTERVAL 1 DAY)",[req.userId]);
-    const [filtered]=await rows('SELECT COALESCE(SUM(e.amount),0) AS filtered_spending,COUNT(*) AS filtered_count FROM Expense e WHERE '+f.where,f.args);
-    const by_category=await rows('SELECT c.category_id,c.name, SUM(e.amount) AS total FROM Expense e JOIN Category c ON e.category_id=c.category_id WHERE '+f.where+' GROUP BY c.category_id,c.name ORDER BY total DESC',f.args);
+    const [filtered]=await rows('SELECT COALESCE(SUM(e.amount),0) AS filtered_spending,COUNT(*) AS filtered_count FROM Expense e JOIN Category c ON c.category_id=e.category_id JOIN PaymentMethod p ON p.method_id=e.method_id JOIN Merchant m ON m.merchant_id=e.merchant_id WHERE '+f.where,f.args);
+    const by_category=await rows('SELECT c.category_id,c.name, SUM(e.amount) AS total FROM Expense e JOIN Category c ON c.category_id=e.category_id JOIN PaymentMethod p ON p.method_id=e.method_id JOIN Merchant m ON m.merchant_id=e.merchant_id WHERE '+f.where+' GROUP BY c.category_id,c.name ORDER BY total DESC',f.args);
     res.json({...total,...month,...filtered,by_category});
 });
 

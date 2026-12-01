@@ -12,8 +12,9 @@ Base URL: http://localhost:3000/api. Send JSON with Content-Type: application/js
 | GET | /auth/me | Current user |
 | GET | /categories | Public lookup |
 | GET | /merchants | Public lookup |
+| POST | /merchants | name (protected; returns existing or creates new merchant) |
 | GET | /payment-methods | Public lookup |
-| GET | /expenses | Optional category_id, method_id, merchant_id, start_date, end_date, search, tag_id |
+| GET | /expenses | Optional category_id, method_id, merchant_id, category, method, merchant (prefix), start_date, end_date, search, tag_id |
 | GET | /expenses/:id | Single expense |
 | POST | /expenses | amount, date, description (optional), category_id, method_id, merchant_id |
 | PUT | /expenses/:id | Same fields as POST; full replacement |
