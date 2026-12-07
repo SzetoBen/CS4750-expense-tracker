@@ -32,10 +32,6 @@ export default function LandingPage() {
           <h1 className="font-serif text-5xl sm:text-6xl font-medium tracking-tight text-ink leading-[1.08] mb-6">
             Every expense, in one quiet place.
           </h1>
-          <p className="text-base sm:text-lg text-muted max-w-lg mx-auto leading-relaxed mb-8">
-            Ledger helps you record, organize, and understand your personal spending — without
-            noise, without subscriptions.
-          </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 mb-14">
             <Link
@@ -50,21 +46,6 @@ export default function LandingPage() {
             >
               Sign in
             </Link>
-          </div>
-
-          <div className="grid grid-cols-3 gap-6 max-w-md mx-auto pb-14 border-b border-border/80">
-            <div>
-              <div className="font-serif text-2xl sm:text-3xl font-medium text-ink">10k+</div>
-              <div className="text-xs text-muted mt-1">expenses tracked</div>
-            </div>
-            <div>
-              <div className="font-serif text-2xl sm:text-3xl font-medium text-ink">6+</div>
-              <div className="text-xs text-muted mt-1">spending categories</div>
-            </div>
-            <div>
-              <div className="font-serif text-2xl sm:text-3xl font-medium text-ink">Free</div>
-              <div className="text-xs text-muted mt-1">always</div>
-            </div>
           </div>
         </div>
 
